@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Packages - TripGo{% endblock %}
+
+{% block content %}
+<div class="container" style="background: transparent; box-shadow: none; padding: 0;">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: var(--secondary); font-weight: 800; margin: 0;">Explorer Hub</h1>
+        <p style="color: var(--text-muted);">Discover our hand-picked selections for your next journey.</p>
+    </div>
+
+    <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 30px;">
+        <span class="badge" style="background: var(--primary); color: white; padding: 10px 20px; cursor: pointer;">All Packages</span>
+        <span class="badge" style="background: white; border: 1px solid #ddd; color: var(--text-muted); padding: 10px 20px; cursor: pointer;">🍱 Food</span>
+        <span class="badge" style="background: white; border: 1px solid #ddd; color: var(--text-muted); padding: 10px 20px; cursor: pointer;">🏨 Stay</span>
+        <span class="badge" style="background: white; border: 1px solid #ddd; color: var(--text-muted); padding: 10px 20px; cursor: pointer;">🗺️ Trips</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px;">
+        {% for p in packages %}
+        <div class="package-card" style="background: white; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; transition: 0.3s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+            
+            <div style="padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                    <span class="badge 
+                        {% if p.pack_type == 'Food' %}status-pending{% elif p.pack_type == 'Stay' %}status-approved{% else %}status-cancelled{% endif %}" 
+                        style="text-transform: uppercase; letter-spacing: 1px;">
+                        {{ p.pack_type }}
+                    </span>
+                    <div style="text-align: right;">
+                        <span style="font-size: 12px; color: var(--text-muted); display: block;">Starting from</span>
+                        <span style="font-size: 20px; font-weight: 800; color: var(--primary);">₹{{ "{:,.0f}".format(p.price_per_pax) }}</span>
+                    </div>
+                </div>
+
+                <h3 style="margin: 0 0 10px 0; color: var(--secondary); font-size: 1.4rem;">{{ p.name }}</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px; line-height: 1.6;">
+                    {{ p.description }}
+                </p>
+
+                <div style="border-top: 1px solid #f1f5f9; padding-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 12px; color: var(--success); font-weight: bold;">✔ All Inclusive</span>
+                    <a href="/book" class="btn-main" style="padding: 8px 20px; font-size: 12px; text-decoration: none;">Book This</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 60px; background: white; border-radius: 20px;">
+            <p style="color: var(--text-muted); font-size: 18px;">Our experts are currently curating new packages for you.</p>
+            <p style="font-size: 14px;">Check back soon!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

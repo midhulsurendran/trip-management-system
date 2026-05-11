@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Management - TripGo{% endblock %}
+
+{% block content %}
+<div class="container" style="background: transparent; box-shadow: none; padding: 0;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 35px;">
+        <div>
+            <h1 style="margin: 0; font-weight: 800; color: var(--secondary); letter-spacing: -1px;">Admin Command Center</h1>
+            <p style="color: var(--text-muted); margin-top: 5px;">Manage global itineraries and financial EMI approvals.</p>
+        </div>
+        <div style="text-align: right;">
+            <a href="/admin/manage-packages" class="btn-main" style="background: var(--secondary); text-decoration: none; font-size: 13px;">📦 Manage Inventory</a>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-bottom: 30px; background: #fff; padding: 10px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); width: fit-content; border: 1px solid #f1f5f9;">
+        <button onclick="toggleAdminView('itineraries')" id="tab-itineraries" class="admin-tab-btn active-admin-tab">
+            🚌 Travel Itineraries <span class="count-badge">{{ trips|length }}</span>
+        </button>
+    </div>
+    <div class="admin-management-card" style="margin-top: 40px; border-top: 4px solid var(--accent);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h3 style="margin: 0;">🌟 Recent Traveler Reviews</h3>
+        <span style="font-size: 12px; color: var(--text-muted);">Real-time feedback from completed journeys</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        {% for trip in trips if trip.rating %}
+        <div style="background: #f8fafc; padding: 20px; border-radius: 15px; border: 1px solid #e2e8f0; position: relative;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span style="font-weight: 800; color: var(--primary); font-size: 13px;">TRIP #{{ trip.id }}</span>
+                <span style="color: #f59e0b; font-weight: bold;">
+                    {{ "★" * trip.rating }}{{ "☆" * (5 - trip.rating) }}
+                </span>
+            </div>
+            
+            <p style="font-size: 14px; color: var(--secondary); line-height: 1.5; font-style: italic; margin-bottom: 15px;">
+                "{{ trip.feedback }}"
+            </p>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 10px;">
+                <span style="font-size: 11px; color: var(--text-muted);">User ID: {{ trip.user_id }}</span>
+                <span class="badge" style="font-size: 10px; background: #fff;">{{ trip.state }}</span>
+            </div>
+        </div>
+        {% else %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted); background: #fff; border-radius: 15px; border: 1px dashed #cbd5e1;">
+            <p>No traveler reviews have been submitted yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+    </div>
+
+    <div id="view-itineraries" class="admin-management-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <h3 style="margin: 0;">Global Trip Itineraries</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Manage fleet assignments and status updates</span>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Trip ID</th>
+                    <th>User & Destination</th>
+                    <th>Logistics</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trip in trips %}
+                <tr>
+                    <td><span style="font-weight: 800; color: var(--primary);">#{{ trip.id }}</span></td>
+                    <td><strong>User #{{ trip.user_id }}</strong><br><small>{{ trip.state }}</small></td>
+                    <td><small>{{ trip.transport or 'TBA' }} | {{ trip.veg_count + trip.nonveg_count }} Pax</small></td>
+                    <td><span class="badge {% if trip.status == 'Approved' %}status-approved{% else %}status-pending{% endif %}">{{ trip.status }}</span></td>
+                    <td style="text-align: right;">
+                        <a href="/admin/assign/{{ trip.id }}" class="btn-main" style="padding: 6px 14px; font-size: 11px; text-decoration: none;">Manage</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">No itineraries found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="view-dream" class="admin-management-card" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <h3 style="margin: 0; color: var(--accent);">Dream Project EMI Queue</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Review financial installments and approve contracts</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Destination</th>
+                    <th>Total Estimate</th>
+                    <th>Monthly EMI</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Approval</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dp in projects %}
+                <tr>
+                    <td><strong>#{{ dp.user_id }}</strong></td>
+                    <td>{{ dp.destination }}</td>
+                    <td>₹{{ "{:,.2f}".format(dp.total_estimate) }}</td>
+                    <td style="color: var(--primary); font-weight: 800;">₹{{ "{:,.2f}".format(dp.monthly_installment) }}</td>
+                    <td><span class="badge {% if dp.status == 'Approved' %}status-approved{% else %}status-pending{% endif %}">{{ dp.status }}</span></td>
+                    <td style="text-align: right;">
+                        {% if dp.status == 'Pending' %}
+                        <form action="/admin/approve-emi/{{ dp.id }}" method="POST">
+                            <button type="submit" class="btn-main" style="background: var(--success); padding: 6px 14px; font-size: 11px;">Approve EMI</button>
+                        </form>
+                        {% else %}
+                        <span style="font-size: 11px; color: var(--text-muted); font-style: italic;">Contract Active</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">No EMI projects pending approval.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    /* Admin Tab Styling */
+    .admin-tab-btn {
+        padding: 12px 24px;
+        border: none;
+        background: transparent;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        color: #64748b;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .count-badge {
+        background: #f1f5f9;
+        color: #64748b;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+    }
+
+    .active-admin-tab {
+        background: var(--secondary) !important;
+        color: white !important;
+        box-shadow: 0 10px 15px -3px rgba(30, 41, 59, 0.2);
+    }
+    
+    .active-admin-tab .count-badge {
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+
+    .admin-management-card {
+        background: white;
+        padding: 35px;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        border: 1px solid #f1f5f9;
+        animation: slideInUp 0.4s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 15px; border-bottom: 2px solid #f8fafc; }
+    td { padding: 18px 15px; border-bottom: 1px solid #f8fafc; font-size: 14px; }
+</style>
+
+<script>
+    function toggleAdminView(view) {
+        const itinView = document.getElementById('view-itineraries');
+        const dreamView = document.getElementById('view-dream');
+        const itinTab = document.getElementById('tab-itineraries');
+        const dreamTab = document.getElementById('tab-dream');
+
+        if(view === 'itineraries') {
+            itinView.style.display = 'block';
+            dreamView.style.display = 'none';
+            itinTab.classList.add('active-admin-tab');
+            dreamTab.classList.remove('active-admin-tab');
+        } else {
+            itinView.style.display = 'none';
+            dreamView.style.display = 'block';
+            itinTab.classList.remove('active-admin-tab');
+            dreamTab.classList.add('active-admin-tab');
+        }
+    }
+</script>
+{% endblock %}

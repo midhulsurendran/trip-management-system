@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TripGo - Official Itinerary #{{ trip.id }}</title>
+    <style>
+        :root { --primary: #0066ff; --secondary: #1e293b; --accent: #f59e0b; --bg: #f8fafc; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); padding: 30px; color: var(--secondary); }
+        .voucher { background: white; max-width: 900px; margin: auto; padding: 40px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: relative; }
+        
+        /* Header & Branding */
+        .header { display: flex; justify-content: space-between; border-bottom: 3px solid var(--primary); padding-bottom: 20px; margin-bottom: 30px; }
+        .brand h1 { margin: 0; color: var(--primary); font-size: 32px; letter-spacing: -1px; }
+        .booking-id { background: var(--secondary); color: white; padding: 5px 15px; border-radius: 4px; font-weight: bold; }
+
+        .section-title { background: #f1f5f9; padding: 8px 15px; font-size: 14px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 25px 0 15px 0; display: flex; align-items: center; gap: 10px; }
+        
+        /* Data Grid */
+        .details-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; }
+        .detail-item { border-left: 3px solid #e2e8f0; padding-left: 12px; }
+        .label { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+        .value { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+        /* Vehicle Card */
+        .vehicle-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 20px; border-radius: 10px; display: flex; gap: 20px; align-items: center; }
+        .vehicle-icon { font-size: 40px; }
+
+        /* Itinerary Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; font-size: 12px; color: #64748b; padding: 10px; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 15px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+        .meal-tag { font-size: 11px; font-weight: bold; color: var(--primary); }
+
+        .price-footer { margin-top: 40px; text-align: center; padding: 30px; border: 2px solid var(--primary); border-radius: 12px; background: #fff; }
+        .print-controls { text-align: center; margin-bottom: 20px; }
+        .btn-print { background: var(--primary); color: white; border: none; padding: 12px 30px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+        @media print { .print-controls { display: none; } body { padding: 0; background: white; } .voucher { box-shadow: none; width: 100%; max-width: 100%; } }
+    </style>
+</head>
+<body>
+
+    <div class="print-controls">
+        <button class="btn-print" onclick="window.print()">🖨️ Print or Save as PDF</button>
+    </div>
+
+    <div class="voucher">
+        <div class="header">
+            <div class="brand">
+                <h1>TripGo</h1>
+                <p style="margin:0; font-size: 14px; color: #64748b;">Premium Travel Solutions</p>
+            </div>
+            <div style="text-align: right;">
+                <div class="booking-id">VOUCHER #{{ trip.id }}</div>
+                <p style="margin: 5px 0 0 0; font-size: 12px; font-weight: bold; color: #166534;">STATUS: CONFIRMED</p>
+            </div>
+        </div>
+
+        <div class="section-title">📍 Trip Overview</div>
+        <div class="details-grid">
+            <div class="detail-item"><div class="label">Destination</div><div class="value">{{ trip.state }}</div></div>
+            <div class="detail-item"><div class="label">Tour Locations</div><div class="value">{{ trip.locations }}</div></div>
+            <div class="detail-item"><div class="label">Travel Dates</div><div class="value">{{ trip.dates }}</div></div>
+            <div class="detail-item"><div class="label">Group Category</div><div class="value">{{ trip.category }}</div></div>
+            <div class="detail-item"><div class="label">Duration</div><div class="value">{{ trip.num_days }} Day(s)</div></div>
+            <div class="detail-item"><div class="label">Pax Count</div><div class="value">{{ trip.veg_count + trip.nonveg_count }} (V:{{trip.veg_count}} / NV:{{trip.nonveg_count}})</div></div>
+        </div>
+
+        <div class="section-title">🚌 Transportation Details</div>
+        <div class="vehicle-box" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 10px;">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%;">
+        
+        <div>
+            <div class="label" style="font-size: 11px; color: #64748b; text-transform: uppercase;">Vehicle Name</div>
+            <div class="value" style="font-size: 18px; font-weight: bold; color: var(--primary);">
+                {{ trip.assigned_vehicle_name if trip.assigned_vehicle_name else "Not Assigned" }}
+            </div>
+            <div style="font-size: 12px; color: #64748b;">Type: {{ trip.vehicle_type or 'Standard' }}</div>
+        </div>
+
+        <div>
+            <div class="label" style="font-size: 11px; color: #64748b; text-transform: uppercase;">Driver / Captain</div>
+            <div class="value" style="font-size: 16px; font-weight: bold;">{{ trip.driver_name or 'Staff Assigned' }}</div>
+            <div style="font-size: 14px; color: #166534; font-weight: bold;">📞 {{ trip.driver_phone or 'Contact Office' }}</div>
+        </div>
+
+        <div>
+            <div class="label" style="font-size: 11px; color: #64748b; text-transform: uppercase;">Capacity</div>
+            <div class="value" style="font-size: 16px; font-weight: bold;">{{ trip.seats or trip.total_seats }} Seats</div>
+            <div style="font-size: 12px; color: #64748b;">Vehicle Base: {{ trip.vehicle_place or 'Main Hub' }}</div>
+        </div>
+
+        </div>
+        </div>
+
+        <div>
+            <div class="label">Journey Details</div>
+            <div class="value">{{ trip.total_seats }} Seats Booked</div>
+            <div style="font-size: 13px; margin-top: 4px;">
+                Dietary: {{ trip.veg_count }} Veg / {{ trip.nonveg_count }} NV<br>
+                Package: All-Inclusive
+            </div>
+        </div>
+
+        </div>
+        </div>
+
+        <div class="section-title">📅 Daily Schedule</div>
+        <table>
+            <thead>
+                <tr>
+                    <th width="10%">Day</th>
+                    <th width="30%">Accommodation</th>
+                    <th width="60%">Meal Plan & Restaurants</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for day in itinerary %}
+                <tr>
+                    <td><strong>Day {{ day.day_number }}</strong></td>
+                    <td><strong>{{ day.hotel_name }}</strong></td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div><span class="meal-tag">BREAKFAST:</span> {{ day.breakfast_item }} <span style="color:#64748b;">@ {{ day.breakfast_res }}</span></div>
+                            <div><span class="meal-tag">LUNCH:</span> {{ day.lunch_item }} <span style="color:#64748b;">@ {{ day.lunch_res }}</span></div>
+                            <div><span class="meal-tag">DINNER:</span> {{ day.dinner_item }} <span style="color:#64748b;">@ {{ day.dinner_res }}</span></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="price-footer">
+            <div class="label" style="font-size: 14px; letter-spacing: 2px;">Total Package Amount (All Inclusive)</div>
+            <div style="font-size: 36px; font-weight: 900; color: var(--secondary); margin: 10px 0;">₹{{ "{:,.2f}".format(trip.total_cost) }}</div>
+            <p style="font-size: 12px; color: #64748b; font-style: italic;">Note: This voucher covers accommodation, breakfast, lunch, dinner, and transportation costs.</p>
+        </div>
+
+        <div class="section-title">⚠️ General Instructions & Safety</div>
+            <div style="background: #fffbeb; border: 1px solid #fef3c7; padding: 20px; border-radius: 10px; font-size: 13px; line-height: 1.6;">
+            <ul style="margin: 0; padding-left: 20px; color: #92400e;">
+            <li><strong>Reporting Time:</strong> Please report to the boarding point at least 30 minutes before the scheduled departure.</li>
+            <li><strong>Identification:</strong> Carry a valid Government ID (Aadhar/Voter ID/Passport) for hotel check-ins.</li>
+            <li><strong>Baggage:</strong> Please limit baggage to 15kg per person to ensure comfortable vehicle spacing.</li>
+            <li><strong>Food Timing:</strong> Meal timings are fixed by restaurants; please adhere to the schedule provided by the driver.</li>
+            <li><strong>Safety:</strong> Always wear seatbelts while the vehicle is in motion and keep the emergency contact number handy.</li>
+            <li><strong>Eco-Friendly:</strong> Avoid the use of single-use plastics during the trip to keep destinations clean.</li>
+            </ul>
+        </div>
+
+        <div style="background: #1e293b; color: #f8fafc; padding: 12px 20px; border-radius: 8px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+        <div>
+            <span style="opacity: 0.8;">📍 Head Office:</span> 
+            <strong>TripGo Travels, Kerala, India</strong>
+        </div>
+        <div style="display: flex; gap: 20px;">
+            <span>📞 <strong>Office:</strong> +91 98765 43210</span>
+            <span>✉️ <strong>Email:</strong> tripgo@gmail.com</span>
+        </div>
+        </div>
+
+        <div style="margin-top: 30px; text-align: center; border-top: 1px solid #eee; padding-top: 20px; font-size: 11px; color: #94a3b8;">
+            TripGo Management System | Computer Generated Document | {{ 2026 }}
+        </div>
+    </div>
+</body>
+</html>

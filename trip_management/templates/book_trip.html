@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Book Your Trip - TripGo{% endblock %}
+
+{% block content %}
+<div class="booking-container" style="max-width: 800px; margin: 40px auto; padding: 40px; background: white; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.05);">
+    
+    <div style="display: flex; justify-content: space-between; margin-bottom: 50px; position: relative; padding: 0 40px;">
+        <div style="position: absolute; top: 20px; left: 10%; width: 80%; height: 4px; background: #f1f5f9; z-index: 1; border-radius: 10px;"></div>
+        <div id="progress-line" style="position: absolute; top: 20px; left: 10%; width: 0%; height: 4px; background: var(--primary); z-index: 2; transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 10px;"></div>
+        
+        <div class="step-circle active" id="dot-1" style="z-index: 3;">1</div>
+        <div class="step-circle" id="dot-2" style="z-index: 3;">2</div>
+        <div class="step-circle" id="dot-3" style="z-index: 3;">3</div>
+    </div>
+
+    <form action="/book" method="POST" id="bookingWizard" style="margin-top: 20px;">
+        
+        <div class="form-step" id="step-1">
+            <h3 class="step-heading">1. Trip Basics</h3>
+            
+            <div class="grid-row">
+                <div class="form-group">
+                    <label>Group Category</label>
+                    <select name="category" required class="attractive-input">
+                        <option value="College">College</option>
+                        <option value="School">School</option>
+                        <option value="Family">Family</option>
+                        <option value="Corporate">Corporate</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Purpose of Trip</label>
+                    <input type="text" name="trip_type" placeholder="e.g. Tour, Pilgrimage" required class="attractive-input">
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label>Trip State</label>
+                    <input type="text" name="state" placeholder="e.g. Kerala" required class="attractive-input">
+                </div>
+                <div class="form-group">
+                    <label>Specific Locations</label>
+                    <input type="text" name="locations" placeholder="e.g. Munnar, Vagamon" required class="attractive-input">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Trip Dates</label>
+                <input type="text" name="travel_dates" placeholder="e.g. 15th Oct to 20th Oct" required class="attractive-input">
+            </div>
+
+            <div class="grid-row" style="align-items: flex-end;">
+                <div class="form-group">
+                    <label>Trip Duration</label>
+                    <select name="duration_type" id="dur_type" onchange="toggleStay()" class="attractive-input">
+                        <option value="Single Day">Single Day</option>
+                        <option value="Multiple Day">Multiple Day</option>
+                    </select>
+                </div>
+                <div class="form-group" id="day_count_box" style="display: none;">
+                    <label>Number of Days</label>
+                    <input type="number" name="num_days" min="2" value="2" class="attractive-input">
+                </div>
+                <div class="form-group" id="stay_box" style="display: none;">
+                    <label>Stay Required?</label>
+                    <select name="stay_needed" class="attractive-input">
+                        <option value="Yes">Yes, need hotel</option>
+                        <option value="No">No stay needed</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" class="btn-glow mt-30" onclick="goToStep(2)">Next: Vehicle Selection ➔</button>
+        </div>
+
+        <div class="form-step" id="step-2" style="display: none;">
+            <h3 class="step-heading">2. Vehicle Selection</h3>
+            
+            <div class="grid-row">
+                <div class="form-group">
+                    <label>Preferred Vehicle Type</label>
+                    <select name="vehicle_pref" required class="attractive-input">
+                        <option value="Bus">Bus</option>
+                        <option value="Mini Bus">Mini Bus</option>
+                        <option value="Traveler">Traveler</option>
+                        <option value="Car">Car</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Required Seats</label>
+                    <input type="number" name="total_seats" placeholder="Enter seat count" min="1" required class="attractive-input">
+                </div>
+            </div>
+
+            <div class="btn-group mt-30">
+                <button type="button" onclick="goToStep(1)" class="btn-secondary">Back</button>
+                <button type="button" class="btn-glow" onclick="goToStep(3)">Next: Dietary Needs ➔</button>
+            </div>
+        </div>
+
+        <div class="form-step" id="step-3" style="display: none;">
+            <h3 class="step-heading">3. Travelers & Dietary Needs</h3>
+            
+            <div class="form-group">
+                <label>Do you need food provided?</label>
+                <select name="food_needed" id="food_choice" onchange="toggleFoodCounts()" class="attractive-input">
+                    <option value="No">No, we will manage</option>
+                    <option value="Yes">Yes, provide food</option>
+                </select>
+            </div>
+
+            <div id="food_counts" class="info-card" style="display: none;">
+                <div class="grid-row">
+                    <div class="form-group">
+                        <label>Veg Count</label>
+                        <input type="number" name="veg_count" value="0" min="0" class="attractive-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Non-Veg Count</label>
+                        <input type="number" name="nonveg_count" value="0" min="0" class="attractive-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group mt-30">
+                <button type="button" onclick="goToStep(2)" class="btn-secondary">Back</button>
+                <button type="submit" class="btn-glow" style="background: var(--success);">Confirm Booking Request</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* ATTRACTIVE STYLING */
+    .step-heading { color: var(--secondary); font-weight: 800; border-left: 5px solid var(--primary); padding-left: 15px; margin-bottom: 25px; }
+    
+    .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    
+    .attractive-input {
+        width: 100%; padding: 12px 15px; border-radius: 10px; border: 2px solid #f1f5f9; background: #f8fafc; font-family: inherit; font-size: 15px; transition: 0.3s ease; box-sizing: border-box;
+    }
+    .attractive-input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.1); }
+    
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 13px; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .step-circle {
+        width: 45px; height: 45px; border-radius: 50%; background: #fff; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-weight: 800; border: 3px solid #f1f5f9; transition: 0.4s;
+    }
+    .step-circle.active { background: var(--primary); color: white; border-color: white; box-shadow: 0 0 0 2px var(--primary); }
+
+    .btn-glow { background: var(--primary); color: white; border: none; padding: 15px 30px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; width: 100%; box-shadow: 0 10px 20px rgba(0, 102, 255, 0.2); }
+    .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 15px 25px rgba(0, 102, 255, 0.3); }
+    
+    .btn-secondary { background: #f1f5f9; color: #475569; border: none; padding: 15px 30px; border-radius: 12px; font-weight: 700; cursor: pointer; flex: 1; transition: 0.3s; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-group { display: flex; gap: 15px; }
+
+    .info-card { background: #f0f7ff; padding: 25px; border-radius: 15px; border: 1px dashed var(--primary); margin-top: 20px; }
+    .mt-30 { margin-top: 30px; }
+</style>
+
+<script>
+    function goToStep(step) {
+        document.querySelectorAll('.form-step').forEach(s => s.style.display = 'none');
+        document.getElementById('step-' + step).style.display = 'block';
+        
+        // Update Progress Line
+        const progress = document.getElementById('progress-line');
+        progress.style.width = ((step - 1) / 2 * 80) + '%';
+
+        // Update Circles
+        for (let i = 1; i <= 3; i++) {
+            const dot = document.getElementById('dot-' + i);
+            if (i <= step) dot.classList.add('active');
+            else dot.classList.remove('active');
+        }
+    }
+
+    function toggleStay() {
+        const type = document.getElementById('dur_type').value;
+        document.getElementById('day_count_box').style.display = (type === 'Multiple Day' ? 'block' : 'none');
+        document.getElementById('stay_box').style.display = (type === 'Multiple Day' ? 'block' : 'none');
+    }
+
+    function toggleFoodCounts() {
+        const choice = document.getElementById('food_choice').value;
+        document.getElementById('food_counts').style.display = (choice === 'Yes' ? 'block' : 'none');
+    }
+</script>
+{% endblock %}

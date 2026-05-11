@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Fleet Management - TripGo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2>Fleet & Driver Management</h2>
+        <span class="badge status-approved">Active Fleet: {{ vehicles|length }}</span>
+    </div>
+
+    <div style="background: #f8fafc; padding: 30px; border-radius: 20px; border: 1px solid #e2e8f0; margin-bottom: 40px;">
+        <h3 style="margin-top: 0;">Add New Vehicle & Driver</h3>
+        <form method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>Vehicle Type</label>
+                    <select name="v_type" required>
+                        <option value="Bus">Bus</option>
+                        <option value="Mini-bus">Mini-bus</option>
+                        <option value="Traveler">Traveler</option>
+                        <option value="Car">Car</option>
+                        <option value="Train">Train</option>
+                        <option value="Plane">Plane</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Vehicle Name</label>
+                    <input type="text" name="v_name" placeholder="e.g. Scania Multi-Axle" required>
+                </div>
+                <div class="form-group">
+                    <label>Vehicle Location (Place)</label>
+                    <input type="text" name="v_place" placeholder="e.g. Cochin Yard" required>
+                </div>
+                <div class="form-group">
+                    <label>Number of Seats</label>
+                    <input type="number" name="seats" placeholder="e.g. 40" required>
+                </div>
+                <div class="form-group">
+                    <label>Driver Name</label>
+                    <input type="text" name="d_name" placeholder="Full Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Driver Contact</label>
+                    <input type="text" name="d_phone" placeholder="10-digit number" required>
+                </div>
+                <div class="form-group">
+                    <label>Cost Per KM (₹)</label>
+                    <input type="number" step="0.01" name="km_cost" placeholder="e.g. 18.50" required>
+                </div>
+            </div>
+            <button type="submit" class="btn-main" style="width: 100%; margin-top: 20px;">Register Vehicle to Fleet</button>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Vehicle & Driver</th>
+                <th>Location</th>
+                <th>Seats</th>
+                <th>Rate/KM</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vehicles %}
+            <tr>
+                <td><strong>{{ v.vehicle_type }}</strong></td>
+                <td>
+                    <div style="font-weight: 700;">{{ v.vehicle_name }}</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Driver: {{ v.driver_name }} ({{ v.driver_phone }})</div>
+                </td>
+                <td>{{ v.vehicle_place }}</td>
+                <td>{{ v.seats }}</td>
+                <td>₹{{ v.cost_per_km }}</td>
+                <td><span class="badge status-approved">{{ v.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

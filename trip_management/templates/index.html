@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - TripGo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-bg">
+
+    <div class="auth-container glass-panel" style="max-width: 400px; padding: 40px; box-shadow: 0 15px 35px rgba(0,0,0,0.2);">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #0066ff; margin: 0; font-size: 2.5rem;">TripGo.</h1>
+            <p style="color: #666; margin-top: 5px;">Welcome back! Please login.</p>
+        </div>
+
+        <form action="/login" method="POST">
+            <div class="input-icon-group">
+                <label style="font-size: 0.9rem; color: #555;">Username</label>
+                <input type="text" name="username" placeholder="Enter your username" required>
+            </div>
+
+            <div class="input-icon-group">
+                <label style="font-size: 0.9rem; color: #555;">Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+
+            <div class="input-icon-group">
+                <label style="font-size: 0.9rem; color: #555;">Login As</label>
+                <select name="role">
+                    <option value="user">Traveler</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-main" style="width: 100%; padding: 14px; font-size: 1rem; margin-top: 10px;">
+                Sign In
+            </button>
+        </form>
+
+        <div style="margin-top: 25px; text-align: center; font-size: 0.9rem;">
+            <a href="/forgot-password" style="color: #dc3545; text-decoration: none; font-weight: 600;">Forgot Password?</a>
+            <div style="margin-top: 15px; color: #777;">
+                New here? <a href="/register" style="color: #0066ff; text-decoration: none; font-weight: 600;">Create an account</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

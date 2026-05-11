@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Assign Itinerary - TripGo{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2 style="color: var(--primary); margin: 0;">Plan Itinerary: Trip #{{ booking.id }}</h2>
+        <div style="text-align: right;">
+            <span class="badge status-pending" style="padding: 10px 20px;">
+                {{ booking.num_days }} Day Trip | {{ booking.veg_count + booking.nonveg_count }} Travelers
+            </span>
+        </div>
+    </div>
+
+    <form method="POST">
+        <div style="background: #f4f7fe; padding: 25px; border-radius: 15px; margin-bottom: 30px; border: 1px solid #e2e8f0;">
+            <h4 style="margin-top: 0; margin-bottom: 20px; color: var(--text-main);">1. Transport & Driver Assignment</h4>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>Select Vehicle (User Pref: {{ booking.vehicle_pref }})</label>
+                    <select name="vehicle_id" id="v_select" required onchange="calcPrice()">
+                        <option value="" disabled selected>Choose from fleet...</option>
+                        {% for v in fleet %}
+                        <option value="{{ v.id }}" data-rate="{{ v.cost_per_km }}">
+                            {{ v.vehicle_type }}: {{ v.vehicle_name }} (₹{{ v.cost_per_km }}/km)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Est. Distance (KM)</label>
+                    <input type="number" id="dist" name="distance" placeholder="KM" required oninput="calcPrice()">
+                </div>
+                <div class="form-group">
+                    <label>Transport Subtotal</label>
+                    <input type="text" id="v_cost_display" readonly style="background: #e2e8f0; font-weight: bold; color: var(--primary);">
+                </div>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 20px;">2. Daily Itinerary ({{ booking.num_days }} Days)</h3>
+        
+        {% for i in range(1, booking.num_days + 1) %}
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 15px; padding: 25px; margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 20px;">
+                <h4 style="margin: 0; color: var(--primary);">📅 DAY {{ i }}</h4>
+                <span style="font-size: 13px; color: var(--text-muted);">Stay & Meals for Day {{ i }}</span>
+            </div>
+
+            <div class="form-group">
+                <label>Nightly Stay (Hotel Name)</label>
+                <input type="text" name="hotel_day_{{ i }}" placeholder="Assign Hotel for Night {{ i }}" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 15px;">
+                <div style="background: #fff9e6; padding: 15px; border-radius: 10px;">
+                    <label style="font-weight: bold; color: #92400e;">☀️ Breakfast</label>
+                    <input type="text" name="bf_item_{{ i }}" placeholder="Food Item" required style="margin-top: 8px;">
+                    <input type="text" name="bf_res_{{ i }}" placeholder="Restaurant Name" required style="margin-top: 8px;">
+                </div>
+                <div style="background: #eef2ff; padding: 15px; border-radius: 10px;">
+                    <label style="font-weight: bold; color: #3730a3;">🌤️ Lunch</label>
+                    <input type="text" name="lu_item_{{ i }}" placeholder="Food Item" required style="margin-top: 8px;">
+                    <input type="text" name="lu_res_{{ i }}" placeholder="Restaurant Name" required style="margin-top: 8px;">
+                </div>
+                <div style="background: #f1f5f9; padding: 15px; border-radius: 10px;">
+                    <label style="font-weight: bold; color: #1e293b;">🌙 Dinner</label>
+                    <input type="text" name="di_item_{{ i }}" placeholder="Food Item" required style="margin-top: 8px;">
+                    <input type="text" name="di_res_{{ i }}" placeholder="Restaurant Name" required style="margin-top: 8px;">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div style="background: #334155; padding: 30px; border-radius: 15px; color: white;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h4 style="margin: 0;">Total Package Quotation</h4>
+                    <p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.8;">Includes transport, all hotels, and all meals.</p>
+                </div>
+                <div style="width: 250px;">
+                    <input type="number" name="total_cost" id="final_cost" placeholder="Enter Final Amount" required 
+                           style="background: white; color: black; font-size: 20px; font-weight: bold; text-align: center; border: none;">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-main" style="width: 100%; margin-top: 30px; padding: 20px; font-size: 1.1rem; letter-spacing: 1px;">
+            APPROVE & SEND ITINERARY TO USER
+        </button>
+    </form>
+</div>
+
+<script>
+function calcPrice() {
+    const sel = document.getElementById('v_select');
+    const d = document.getElementById('dist').value;
+    const rate = sel.options[sel.selectedIndex].getAttribute('data-rate');
+    
+    if(rate && d) {
+        const transportTotal = parseFloat(rate) * parseFloat(d);
+        document.getElementById('v_cost_display').value = "₹" + transportTotal.toFixed(2);
+        
+        // Suggest this as the starting price
+        document.getElementById('final_cost').value = Math.ceil(transportTotal);
+    }
+}
+</script>
+{% endblock %}

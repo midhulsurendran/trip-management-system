@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Dream Project Planner - TripGo{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px;">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: var(--primary); font-weight: 800; margin: 0;">✨ Dream Project Planner</h1>
+        <p style="color: var(--text-muted);">Plan your luxury vacation today and pay in easy monthly installments.</p>
+    </div>
+
+    <form id="emiForm" action="/save-dream-project" method="POST">
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 20px; padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
+            
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="font-weight: 600; display: block; margin-bottom: 8px;">Dream Destination</label>
+                <input type="text" name="destination" placeholder="e.g. Paris, Maldives, Switzerland" required 
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label style="font-weight: 600; display: block; margin-bottom: 8px;">Estimated Budget (₹)</label>
+                    <input type="number" id="budget" name="total_estimate" placeholder="50000" required 
+                           oninput="calculateEMI()" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+
+                <div class="form-group">
+                    <label style="font-weight: 600; display: block; margin-bottom: 8px;">Tenure (Months)</label>
+                    <select id="months" name="emi_months" onchange="calculateEMI()" 
+                            style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="6">6 Months</option>
+                        <option value="12" selected>12 Months</option>
+                        <option value="24">24 Months</option>
+                        <option value="36">36 Months</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="emi-display" style="margin-top: 30px; background: #f0f7ff; border: 2px dashed var(--primary); border-radius: 15px; padding: 25px; text-align: center; display: none;">
+                <p style="margin: 0; font-size: 13px; color: var(--text-muted); text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">Monthly Installment</p>
+                <h1 id="emi-value" style="margin: 10px 0; color: var(--primary); font-size: 42px; font-weight: 900;">₹0</h1>
+                <p style="margin: 0; font-size: 11px; color: #64748b;">*Calculated at 10% annual interest rate.</p>
+                
+                <input type="hidden" id="hidden_emi" name="monthly_installment">
+            </div>
+
+            <button type="submit" class="btn-main" style="width: 100%; margin-top: 30px; padding: 15px; font-size: 16px;">
+                🚀 Submit Project for Approval
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function calculateEMI() {
+    const P = parseFloat(document.getElementById('budget').value);
+    const N = parseInt(document.getElementById('months').value);
+    const annualRate = 10; // 10% Interest
+    const R = (annualRate / 12) / 100; // Monthly Interest Rate
+
+    if (P > 0) {
+        // EMI Formula: [P x R x (1+R)^N]/[(1+R)^N-1]
+        const emi = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+        const roundedEMI = Math.round(emi);
+
+        document.getElementById('emi-display').style.display = 'block';
+        document.getElementById('emi-value').innerText = "₹" + roundedEMI.toLocaleString('en-IN');
+        document.getElementById('hidden_emi').value = roundedEMI;
+    } else {
+        document.getElementById('emi-display').style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

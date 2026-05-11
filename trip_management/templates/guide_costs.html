@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Trip Guide Costs - TripGo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h2 style="color: var(--primary); margin-bottom: 10px;">Standard Trip Estimates</h2>
+        <p style="color: var(--text-muted);">Use these rates to plan your budget. Final costs may vary based on specific requirements.</p>
+    </div>
+
+    <div class="card-grid">
+        <div style="background: #fff; padding: 25px; border-radius: 15px; border: 1px solid #edf2f7;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">Transport</h3>
+            <table style="width: 100%; margin-top: 10px;">
+                <tr><td>Mini-Bus (30 Seater)</td><td style="text-align: right; font-weight: bold;">₹120/km</td></tr>
+                <tr><td>Luxury Bus (50 Seater)</td><td style="text-align: right; font-weight: bold;">₹150/km</td></tr>
+                <tr><td>Traveler (17 Seater)</td><td style="text-align: right; font-weight: bold;">₹110/km</td></tr>
+            </table>
+        </div>
+
+        <div style="background: #fff; padding: 25px; border-radius: 15px; border: 1px solid #edf2f7;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">Accommodation</h3>
+            <table style="width: 100%; margin-top: 10px;">
+                <tr><td>Budget Stay</td><td style="text-align: right; font-weight: bold;">₹1,000/night</td></tr>
+                <tr><td>3-Star Hotel</td><td style="text-align: right; font-weight: bold;">₹3,000/night</td></tr>
+                <tr><td>5-Star Resort</td><td style="text-align: right; font-weight: bold;">₹7,500/night</td></tr>
+            </table>
+        </div>
+
+        <div style="background: #fff; padding: 25px; border-radius: 15px; border: 1px solid #edf2f7;">
+            <h3 style="color: var(--primary); font-size: 1.2rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">Food & Dining</h3>
+            <table style="width: 100%; margin-top: 10px;">
+                <tr><td>Veg Standard</td><td style="text-align: right; font-weight: bold;">₹150/day</td></tr>
+                <tr><td>Non-Veg Special</td><td style="text-align: right; font-weight: bold;">₹300/day</td></tr>
+                <tr><td>Premium Buffet</td><td style="text-align: right; font-weight: bold;">₹750/day</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/book" class="btn-main">Proceed to Book Trip</a>
+    </div>
+</div>
+{% endblock %}

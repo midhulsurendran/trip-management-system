@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Explore the World - Trip Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Landing Page Specific Styles */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+
+        .hero h1 { font-size: 4rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .hero p { font-size: 1.5rem; margin-bottom: 30px; }
+
+        .explore-btn {
+            background: #ffc107;
+            color: #333;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(255,193,7,0.4);
+        }
+
+        .explore-btn:hover { background: #e0a800; transform: scale(1.05); }
+
+        .features { padding: 80px 50px; display: flex; justify-content: space-around; background: #fff; }
+        .feature-card { text-align: center; width: 30%; padding: 20px; }
+        .feature-card h3 { color: #007bff; }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <h1>Your Journey Begins Here</h1>
+        <p>Book College Tours, Family Vacations, and Pilgrimages with ease.</p>
+        <a href="/login-page" class="explore-btn">Explore Now</a>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <h3>Easy Booking</h3>
+            <p>Plan your trip in 3 simple steps: Category, Transport, and Logistics.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Fleet Management</h3>
+            <p>Choose from our wide range of buses, travelers, and luxury cars.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Transparent Pricing</h3>
+            <p>View trip guide costs upfront and get detailed final invoices.</p>
+        </div>
+    </section>
+
+</body>
+</html>

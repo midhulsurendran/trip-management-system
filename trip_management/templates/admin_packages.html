@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2 style="color: var(--primary);">Package Inventory Management</h2>
+    
+    <form method="POST" style="background: #f8fafc; padding: 25px; border-radius: 15px; margin-bottom: 40px;">
+        <div style="display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label>Package Category</label>
+                <select name="pack_type" required>
+                    <option value="Food">Food Package</option>
+                    <option value="Stay">Stay Package</option>
+                    <option value="Trip">Trip Package</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Package Name</label>
+                <input type="text" name="name" placeholder="e.g. Deluxe Seafood Menu" required>
+            </div>
+            <div class="form-group">
+                <label>Price (₹)</label>
+                <input type="number" name="price_per_pax" placeholder="Price per person/unit" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Detailed Description</label>
+            <textarea name="description" rows="2" placeholder="Describe inclusions..." required></textarea>
+        </div>
+        <button type="submit" class="btn-main" style="width: 100%;">Add to Inventory</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Package Name</th>
+                <th>Price</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in packages %}
+            <tr>
+                <td><span class="badge">{{ p.pack_type }}</span></td>
+                <td><strong>{{ p.name }}</strong></td>
+                <td>₹{{ p.price_per_pax }}</td>
+                <td><button class="btn-danger" style="padding: 5px 10px; font-size: 11px;">Remove</button></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

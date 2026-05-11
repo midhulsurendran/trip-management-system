@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Dream Project Approvals - TripGo{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1000px;">
+    <div style="margin-bottom: 30px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px;">
+        <h2 style="color: var(--primary); margin: 0;">✨ Dream Project & EMI Queue</h2>
+        <p style="color: var(--text-muted); margin-top: 5px;">Review high-budget trip requests and monthly installment feasibility.</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Traveler Details</th>
+                <th>Dream Destination</th>
+                <th>Total Estimate</th>
+                <th>Tenure</th>
+                <th>Monthly EMI</th>
+                <th>Status</th>
+                <th style="text-align: right;">Management</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dp in projects %}
+            <tr>
+                <td>
+                    <strong>{{ dp.user_name }}</strong><br>
+                    <small style="color: var(--text-muted);">{{ dp.phone }}</small>
+                </td>
+                <td><span style="font-weight: 600;">{{ dp.destination }}</span></td>
+                <td>₹{{ "{:,.2f}".format(dp.total_estimate) }}</td>
+                <td>{{ dp.emi_months }} Months</td>
+                <td style="color: var(--primary); font-weight: 800;">₹{{ "{:,.2f}".format(dp.monthly_installment) }}</td>
+                <td>
+                    <span class="badge {% if dp.status == 'Pending' %}status-pending{% else %}status-approved{% endif %}">
+                        {{ dp.status }}
+                    </span>
+                </td>
+                <td style="text-align: right;">
+                    {% if dp.status == 'Pending' %}
+                    <div style="display: flex; gap: 5px; justify-content: flex-end;">
+                        <form action="/admin/approve-emi/{{ dp.id }}" method="POST">
+                            <button type="submit" class="btn-main" style="padding: 6px 12px; font-size: 11px; background: var(--success);">Approve</button>
+                        </form>
+                        <form action="/admin/reject-emi/{{ dp.id }}" method="POST">
+                            <button type="submit" class="btn-main" style="padding: 6px 12px; font-size: 11px; background: var(--danger);">Reject</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <span style="color: var(--text-muted); font-size: 12px; font-style: italic;">Processed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 50px; color: var(--text-muted);">
+                    No Dream Project requests found in the system.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
